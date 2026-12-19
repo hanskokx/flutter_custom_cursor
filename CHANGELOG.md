@@ -1,3 +1,10 @@
+## Unreleased
+
+* Adds `.crs` cursor scheme support: `CursorScheme.parseBytes` reads a scheme's
+  `[Role]`/`Path=` entries, and `loadCursorScheme` /
+  `loadCursorSchemeFromAsset` load the cursors a scheme names, skipping files
+  that are missing or malformed.
+
 ## 0.1.0
 
 * Initial release.
