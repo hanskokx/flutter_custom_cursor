@@ -2,7 +2,7 @@
 
 Custom cursor decoding and display for Flutter apps.
 
-`custom_cursor` decodes Windows `.cur` and `.ani` resources, Linux Xcursor themes, and native raster images (PNG/GIF/APNG/WebP/JPEG/BMP) into [DecodedCursor] models (`StaticCursor` or `AnimatedCursor`). Use Flutter's `MouseRegion` to display a cursor while the mouse hovers its subtree.
+`custom_cursor` decodes Windows `.cur` and `.ani` resources, Linux Xcursor themes, and native raster images (PNG/GIF/APNG/WebP/JPEG/BMP) into [DecodedCursor] models (`StaticCursor` or `AnimatedCursor`), and loads Windows `.crs` cursor schemes. Use Flutter's `MouseRegion` to display a cursor while the mouse hovers its subtree.
 
 ## Platforms
 
@@ -66,5 +66,17 @@ final cursor = CustomMouseCursor.fromImage(myImage, hotspot: const Offset(8, 8))
 ```
 
 Equal cursors (same asset path, package, and bundle, the same `Uint8List` instance, or the same decoded `DecodedCursor` instance) share a single native activation. Animated cursors play their frames automatically.
+
+## Cursor schemes
+
+A Windows `.crs` file is a manifest: `[Role]` sections whose `Path=` keys name the cursor files beside the scheme. Load a scheme and pick a cursor by role:
+
+```dart
+final scheme = await loadCursorSchemeFromAsset("assets/cursors/mouse.crs");
+
+MouseRegion(cursor: scheme.cursorFor("Arrow"), child: child);
+```
+
+Sibling paths resolve relative to the scheme's folder, with `\` and `/` both acting as separators. A role whose file is missing or malformed is skipped, so `cursorFor` returns null for it. To load cursors you resolve yourself (from disk, an archive, or memory), parse the manifest with `CursorScheme.parseBytes` and load the files with `loadCursorScheme(schemeBytes, loadFile)`.
 
 Cursors use the `"custom_cursor"` method channel.
